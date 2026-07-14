@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎨 Stick Figure AI Generator</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 20px;
+      padding: 40px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 42px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #666;
+      font-size: 18px;
+      margin-bottom: 40px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: #333;
+      font-size: 16px;
+    }
+
+    textarea {
+      width: 100%;
+      padding: 18px;
+      border: 2px solid #e0e0e0;
+      border-radius: 12px;
+      font-size: 16px;
+      font-family: inherit;
+      resize: vertical;
+      margin-bottom: 20px;
+      transition: all 0.3s;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 18px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 18px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-3px);
+      box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 40px;
+      background: #f8f9fa;
+      border-radius: 12px;
+      margin-top: 20px;
+    }
+
+    .loading.show { display: block; }
+
+    .spinner {
+      width: 50px;
+      height: 50px;
+      border: 4px solid #e0e0e0;
+      border-top-color: #667eea;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 20px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .result {
+      display: none;
+      margin-top: 30px;
+    }
+
+    .result.show { display: block; }
+
+    .prompt-box {
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      border-left: 4px solid #667eea;
+    }
+
+    .prompt-box h3 {
+      margin-bottom: 10px;
+      color: #333;
+    }
+
+    .prompt-box p {
+      color: #555;
+      line-height: 1.8;
+      white-space: pre-wrap;
+    }
+
+    .image-box {
+      text-align: center;
+    }
+
+    .image-box img {
+      width: 100%;
+      max-width: 800px;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      margin-bottom: 20px;
+    }
+
+    .download-btn {
+      display: inline-block;
+      padding: 14px 28px;
+      background: #10b981;
+      color: white;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+
+    .download-btn:hover {
+      background: #059669;
+      transform: translateY(-2px);
+    }
+
+    .error {
+      display: none;
+      background: #fee;
+      border: 2px solid #ef4444;
+      padding: 20px;
+      border-radius: 12px;
+      margin-top: 20px;
+      color: #991b1b;
+    }
+
+    .error.show { display: block; }
+
+    .footer {
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 2px solid #f0f0f0;
+      text-align: center;
+      color: #666;
+      font-size: 14px;
+    }
+
+    @media (max-width: 768px) {
+      .container { padding: 25px; }
+      h1 { font-size: 32px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎨 Stick Figure AI</h1>
+    <p class="subtitle">Transform text into stick figure illustrations powered by AI</p>
+
+    <div>
+      <label for="script">Enter your script line:</label>
+      <textarea 
+        id="script" 
+        rows="4" 
+        placeholder="Example:&#10;'Ek admi laptop pe kaam kar raha hai aur wo excited hai'&#10;'Do dost coffee pee rahe hain aur has rahe hain'&#10;'Ek teacher students ko class me padha rahi hai'"
+      ></textarea>
+      
+      <button class="btn" id="generateBtn">
+        ✨ Generate Image
+      </button>
+    </div>
+
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      <p>🎨 Creating your stick figure...</p>
+      <small>This may take 10-20 seconds</small>
+    </div>
+
+    <div class="error" id="error">
+      <h3>❌ Error</h3>
+      <p id="errorText"></p>
+    </div>
+
+    <div class="result" id="result">
+      <div class="prompt-box">
+        <h3>📝 AI Generated Prompt</h3>
+        <p id="promptText"></p>
+      </div>
+
+      <div class="image-box">
+        <img id="image" src="" alt="Generated stick figure" />
+        <br>
+        <a id="downloadBtn" href="" download="stick-figure.png" class="download-btn">
+          📥 Download Image
+        </a>
+      </div>
+    </div>
+
+    <div class="footer">
+      <p>Powered by Google Gemini AI • Groq • Pollinations</p>
+      <p style="margin-top: 10px; font-size: 12px;">
+        <a href="/api/health" style="color: #667eea;">API Status</a>
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = window.location.origin;
+
+    const elements = {
+      script: document.getElementById('script'),
+      generateBtn: document.getElementById('generateBtn'),
+      loading: document.getElementById('loading'),
+      result: document.getElementById('result'),
+      error: document.getElementById('error'),
+      promptText: document.getElementById('promptText'),
+      image: document.getElementById('image'),
+      downloadBtn: document.getElementById('downloadBtn'),
+      errorText: document.getElementById('errorText')
+    };
+
+    elements.generateBtn.addEventListener('click', async () => {
+      const scriptLine = elements.script.value.trim();
+
+      if (!scriptLine) {
+        showError('Please enter a script line first!');
+        elements.script.focus();
+        return;
+      }
+
+      if (scriptLine.length < 10) {
+        showError('Please enter a more detailed script (at least 10 characters)');
+        return;
+      }
+
+      elements.loading.classList.add('show');
+      elements.result.classList.remove('show');
+      elements.error.classList.remove('show');
+      elements.generateBtn.disabled = true;
+      elements.generateBtn.textContent = '⏳ Generating...';
+
+      try {
+        const response = await fetch(`${API_BASE}/api/generate`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ scriptLine })
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+
+        const data = await response.json();
+
+        if (data.success) {
+          elements.promptText.textContent = data.prompt;
+          elements.image.src = data.imageUrl;
+          elements.downloadBtn.href = data.imageUrl;
+          elements.result.classList.add('show');
+          
+          elements.result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        } else {
+          showError(data.error || 'Unknown error occurred');
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        showError(getErrorMessage(error));
+      } finally {
+        elements.loading.classList.remove('show');
+        elements.generateBtn.disabled = false;
+        elements.generateBtn.textContent = '✨ Generate Image';
+      }
+    });
+
+    function showError(message) {
+      elements.errorText.textContent = message;
+      elements.error.classList.add('show');
+      elements.error.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function getErrorMessage(error) {
+      if (error.message.includes('Failed to fetch')) {
+        return '⚠️ Cannot connect to backend. Please check:\n1. API keys are set in Cloudflare\n2. Your internet connection';
+      }
+      if (error.message.includes('HTTP 404')) {
+        return 'Backend endpoint not found. Please redeploy.';
+      }
+      if (error.message.includes('HTTP 500')) {
+        return 'Server error. Please check Cloudflare logs.';
+      }
+      return error.message;
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const res = await fetch(`${API_BASE}/api/health`);
+        if (res.ok) {
+          console.log('✅ Backend connected');
+        } else {
+          console.warn('⚠️ Backend status:', res.status);
+        }
+      } catch (e) {
+        console.error('❌ Backend not connected:', e);
+      }
+    });
+
+    elements.script.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter' && e.ctrlKey) {
+        elements.generateBtn.click();
+      }
+    });
+  </script>
+</body>
+  </html>
